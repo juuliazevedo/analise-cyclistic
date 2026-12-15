@@ -1,0 +1,125 @@
+# =====================================================================
+# PROJETO CYCLISTIC - ANÁLISE DE DADOS (SPRINT FINAL)
+# Autora: Maria Júlia
+# Data: 10/12/2026
+# Objetivo: Entender como membros e casuais usam as bikes de forma diferente
+# =====================================================================
+
+# 1. Instalar e Carregar Bibliotecas Necessárias
+
+install.packages(c("tidyverse", "lubridate", "ggplot2", "scales"))
+
+library(tidyverse)
+library(lubridate)
+library(ggplot2)
+library(scales) # Adicionado para formatar os números do eixo Y
+
+# 2. Definir o diretório (ou use Session > Set Working Directory)
+# setwd("C:/Caminho/Para/Sua/Pasta/Cyclistic_Sprint_Final")
+
+# 3. Coletar e Juntar os Dados
+arquivos <- list.files(pattern = "\\.csv$")
+
+# Se os arquivos estiverem sem o .csv (como na imagem), use: arquivos <- list.files()
+
+# Lendo e juntando todos os arquivos, forçando o ride_id a ser texto
+all_trips <- arquivos %>% 
+  map_df(~read_csv(.x, col_types = cols(ride_id = col_character(), 
+                                        rideable_type = col_character())))
+
+# Veja o tamanho do seu novo dataset
+dim(all_trips)
+
+# Verificar valores únicos nas colunas categóricas
+table(all_trips$member_casual) #tipos de membros
+table(all_trips$rideable_type) #tipos de passeios
+
+# 4. Preparar e Limpar os Dados
+# Adicionando colunas de data
+all_trips <- all_trips %>%
+  mutate(
+    date = as.Date(started_at),
+    month = format(date, "%m"),
+    day = format(date, "%d"),
+    year = format(date, "%Y"),
+    day_of_week = format(date, "%A"),
+    ride_length = as.numeric(difftime(ended_at, started_at, units = "secs"))
+  )
+
+# Filtrando dados inválidos (durações negativas e estações de teste)
+all_trips_v2 <- all_trips %>% 
+  filter(ride_length >= 0) %>%
+  filter(is.na(start_station_name) | start_station_name != "HQ QR")
+
+# Para ver as métricas da duração dos passeios, versão final 2
+summary(all_trips_v2$ride_length)
+
+# 5. Análise Descritiva (Tabelas de Resumo)
+# Média de duração por tipo de usuário
+resumo_duracoes <- all_trips_v2 %>%
+  group_by(member_casual) %>%
+  summarise(media_segundos = mean(ride_length),
+            mediana_segundos = median(ride_length),
+            max_segundos = max(ride_length),
+		min_segundos = min(ride_length)
+
+print(resumo_duracoes)
+
+# Tabela de média por tipo de usuário e dia da semana
+tabela_medias <- all_trips_v2 %>%
+  group_by(member_casual, day_of_week) %>%
+  summarise(average_duration = mean(ride_length), .groups = "drop")
+
+print(tabela_medias)
+
+# 6. Visualizações (Gráficos)
+
+# Gráfico 1: Número de corridas por dia da semana
+grafico_1 <- all_trips_v2 %>% 
+  mutate(weekday = wday(started_at, label = TRUE)) %>% 
+  group_by(member_casual, weekday) %>% 
+  summarise(number_of_rides = n(), .groups = "drop") %>% 
+  ggplot(aes(x = weekday, y = number_of_rides, fill = member_casual)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Número de corridas por dia da semana",
+       x = "Dia da semana", y = "Total de corridas",
+       fill = "Tipo de Usuário") +
+  theme_minimal()
+
+print(grafico_1)
+
+# Gráfico 2: Duração média por dia da semana (Convertido para minutos e Eixo Y formatado)
+grafico_2 <- all_trips_v2 %>% 
+  mutate(weekday = wday(started_at, label = TRUE)) %>% 
+  group_by(member_casual, weekday) %>% 
+  summarise(average_duration = mean(ride_length) / 60, .groups = "drop") %>% # Divide por 60 para virar minutos
+  ggplot(aes(x = weekday, y = average_duration, fill = member_casual)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = comma) + # Formata os números do eixo Y
+  labs(title = "Duração média das corridas por dia da semana",
+       x = "Dia da semana", y = "Duração média (minutos)", # Rótulo atualizado
+       fill = "Tipo de Usuário") +
+  theme_minimal()
+
+print(grafico_2)
+
+# 7. Exportar Resultados para CSV
+# Salvando a tabela de contagens e a de durações médias
+
+# Tabela 1: Média de duração por tipo de usuário e dia da semana
+medias <- all_trips_v2 %>%
+  group_by(member_casual, day_of_week) %>%
+  summarise(average_duration = mean(ride_length), .groups = "drop")
+
+# Tabela 2: Contagem de corridas por tipo de usuário e dia da semana
+contagens <- all_trips_v2 %>%
+  group_by(member_casual, day_of_week) %>%
+  summarise(number_of_rides = n(), .groups = "drop")
+
+# Salvando os arquivos na pasta de trabalho atual
+write.csv(medias, file = "resumo_duracoes.csv", row.names = FALSE)
+write.csv(contagens, file = "resumo_contagens.csv", row.names = FALSE)print("Análise concluída e arquivos exportados com sucesso!")
+
+# Abre a pasta onde os arquivos foram salvos
+shell.exec(getwd())
