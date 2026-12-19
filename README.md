@@ -23,7 +23,9 @@ Empresa fictícia, Cyclistic, uma empresa de compartilhamento de bicicletas em C
 
 ## Dashboard 
 
-<img width="699" height="5" alt="dashboard_cyclistic" src="https://github.com/user-attachments/assets/cd66d4fb-d3d5-43f5-b4d0-ded75f7de087" />
+<p align="center">
+  <img src="./dashboard_cyclistic.png" alt="Dashboard Cyclistic" width="700">
+</p>
 
 [Acesse o dashboard diretamente no Tableau Public](https://public.tableau.com/views/Cyclistic-AnlisedeMembrosvs_Casuais/Painel1?:language=pt-BR&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)
 
