@@ -48,7 +48,7 @@ Empresa fictícia, Cyclistic, uma empresa de compartilhamento de bicicletas em C
 ## Análises Extras (R)
 
 <p align="center">
-  <img src="./grafico 5 - corridas por hora do dia.jpeg" alt="Volume de corridas por hora do dia" width="520">
+  <img src="./grafico_5_volume_hora.jpeg" alt="Volume de corridas por hora do dia" width="520">
 </p>
 
 **Leitura:** Membros (member) têm seu movimento claro em horários de pico (8h e 17h), confirmando o perfil de deslocamento diário. Casuais (casual) distribuem o uso à tarde e à noite, reforçando o perfil de lazer.
