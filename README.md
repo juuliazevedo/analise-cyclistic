@@ -21,6 +21,20 @@ Empresa fictícia, Cyclistic, uma empresa de compartilhamento de bicicletas em C
 - **Tableau Public:** usado para a criação do dashboard, com gráficos de volume de corridas, duração, tipo de bicicleta, separando entre usuários membros e casuais.
 - **Git/GitHub:** versionamento e documentação do projeto.
 
+## Arquivos do Repositório
+
+| Arquivo | Descrição |
+|---|---|
+| `script_analyze_cyclistic` | Script principal em R (ingestão, limpeza, análise, exportação) |
+| `dashboard_cyclistic.png` | Imagem do dashboard exportado do Tableau |
+| `tableau_completo_cyclistic.twbx` | Pacote completo do Tableau (dashboard + planilhas) |
+| `resumo_contagens.csv` | Contagem de corridas por tipo de usuário e dia da semana (usado no dashboard/tableau) |
+| `resumo_duracoes.csv` | Duração média por tipo de usuário e dia da semana (usado no dashboard/tableau) |
+| `resumo_tipo_bike.csv` | Contagem e proporção por tipo de bicicleta (usado no dashboard/tableau)|
+| `resumo_duracao_bike.csv` | Média e mediana de duração por tipo de bike e usuário (usado no dashboard/tableau) |
+| `resumo_volume_hora.csv` | Volume de corridas por hora do dia e tipo de usuário (análise exploratória no R) |
+| `resumo_picos_hora.csv` | Top 3 horários de pico por tipo de usuário (análise exploratória no R) |
+
 ## Dashboard 
 
 <p align="center">
@@ -28,6 +42,8 @@ Empresa fictícia, Cyclistic, uma empresa de compartilhamento de bicicletas em C
 </p>
 
 [Acesse o dashboard diretamente no Tableau Public](https://public.tableau.com/views/Cyclistic-AnlisedeMembrosvs_Casuais/Painel1?:language=pt-BR&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)
+
+## Análises Extras (R)
 
 ## Fonte dos Dados
 
