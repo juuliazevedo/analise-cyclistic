@@ -10,7 +10,7 @@ Empresa fictícia, Cyclistic, uma empresa de compartilhamento de bicicletas em C
 - **Duração:** Membros pedalam de **11 a 14 min** (perfil de deslocamento diário). Casuais pedalam de **15 a 23 min** (perfil de lazer).
 - **Clássica vs. Elétrica:** Casuais em bikes clássicas têm média de **39,8 min** — quase 3x os 14 min dos membros. Em e-bikes, a diferença cai para **15,2 vs 11,0 min**.
 - **E-bike domina:** Mais de 5,5 milhões de corridas são em e-bike, majoritariamente por membros.
-- **Horários de pico:** Membros concentram picos em horários de rush (8h e 17h). Casuais têm curva mais suave, com maior uso à tarde e à noite.
+- **Horários de pico:** Membros concentram corridas em horários de pico (8h e 17h). Casuais têm curva mais suave, com maior uso à tarde e à noite.
 
 ## Recomendações
 
@@ -35,7 +35,7 @@ Empresa fictícia, Cyclistic, uma empresa de compartilhamento de bicicletas em C
 | `resumo_duracao_bike.csv` | Média e mediana de duração por tipo de bike e usuário (usado no dashboard/tableau) |
 | `resumo_volume_hora.csv` | Volume de corridas por hora do dia e tipo de usuário (análise exploratória no R) |
 | `resumo_picos_hora.csv` | Top 3 horários de pico por tipo de usuário (análise exploratória no R) |
-| `grafico 5 - corridas por hora do dia.jpeg` | Gráfico **extra** em R: volume de corridas por hora do dia |
+| `grafico_5_volume_hora.jpeg` | Gráfico **extra** em R: volume de corridas por hora do dia |
 
 ## Dashboard 
 
