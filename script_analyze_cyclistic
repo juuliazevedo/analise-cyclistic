@@ -61,9 +61,10 @@ resumo_duracoes <- all_trips_v2 %>%
   summarise(media_segundos = mean(ride_length),
             mediana_segundos = median(ride_length),
             max_segundos = max(ride_length),
-		min_segundos = min(ride_length)
+		min_segundos = min(ride_length))
 
 print(resumo_duracoes)
+
 
 # Tabela de média por tipo de usuário e dia da semana
 tabela_medias <- all_trips_v2 %>%
@@ -71,6 +72,42 @@ tabela_medias <- all_trips_v2 %>%
   summarise(average_duration = mean(ride_length), .groups = "drop")
 
 print(tabela_medias)
+
+# --> Tipo de bicicleta: electric vs. classic
+# Tabela de contagem e proporção do tipo de bicicleta por tipo de usuário
+bike_tipo <- all_trips_v2 %>%
+  count(member_casual, rideable_type) %>%
+  group_by(member_casual) %>%
+  mutate(prop = n / sum(n)) %>%
+  ungroup()
+
+print(tabela_bike_tipo)
+
+# Tabela duração média por tipo de bicicleta e usuário
+duracao_bike <- all_trips_v2 %>%
+  group_by(member_casual, rideable_type) %>%
+  summarise(
+    media_min = mean(ride_length) / 60,
+    mediana_min = median(ride_length) / 60,
+    .groups = "drop"
+  )
+
+print(duracao_bike)
+
+# --> Horários de pico (membros vs. casuais)
+# Criando a coluna de hora
+all_trips_v2 <- all_trips_v2 %>%
+  mutate(hour = hour(started_at))
+
+# Contagem por hora e usuário
+volume_hora <- all_trips_v2 %>%
+  count(member_casual, hour) %>%
+  group_by(member_casual) %>%
+  mutate(prop = n / sum(n)) %>%
+  ungroup()
+
+print(volume_hora)
+
 
 # 6. Visualizações (Gráficos)
 
@@ -104,6 +141,101 @@ grafico_2 <- all_trips_v2 %>%
 
 print(grafico_2)
 
+# Tipo de bicicleta: electric vs. classic
+
+#Gráfico 3: (CONTAGEM) Tipo de bicicleta por tipo de usuário
+grafico_bike_contagem <- all_trips_v2 %>%
+  count(member_casual, rideable_type) %>%
+  ggplot(aes(x = member_casual, y = n, fill = rideable_type)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Tipo de bicicleta por tipo de usuário",
+    x = "Tipo de usuário",
+    y = "Total de corridas",
+    fill = "Tipo de bicicleta"
+  ) +
+  theme_minimal()
+
+print(grafico_bike_contagem)
+
+# Gráfico 3.1: (PROPORÇÃO) Proporção de tipo de bicicleta por tipo de usuário
+grafico_bike_prop <- all_trips_v2 %>%
+  count(member_casual, rideable_type) %>%
+  group_by(member_casual) %>%
+  mutate(prop = n / sum(n)) %>%
+  ggplot(aes(x = member_casual, y = prop, fill = rideable_type)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = percent) +
+  labs(
+    title = "Proporção de tipo de bicicleta por tipo de usuário",
+    x = "Tipo de usuário",
+    y = "Proporção",
+    fill = "Tipo de bicicleta"
+  ) +
+  theme_minimal()
+
+print(grafico_bike_prop)
+
+# Gráfico 4: Duração média por tipo de bicicleta e usuário
+grafico_bike_duracao <- duracao_bike %>%
+  ggplot(aes(x = member_casual, y = media_min, fill = rideable_type)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Duração média por tipo de bicicleta e usuário",
+    x = "Tipo de usuário",
+    y = "Duração média (min)",
+    fill = "Tipo de bicicleta"
+  ) +
+  theme_minimal()
+
+print(grafico_bike_duracao)
+
+# Horários de pico (membros vs. casuais)
+# Gráfico 5: Volume de corridas por hora do dia
+grafico_hora <- all_trips_v2 %>%
+  count(member_casual, hour) %>%
+  ggplot(aes(x = hour, y = n, color = member_casual)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.5) +
+  scale_y_continuous(labels = comma) +
+  scale_x_continuous(breaks = 0:23) +
+  labs(
+    title = "Volume de corridas por hora do dia",
+    x = "Hora de início",
+    y = "Total de corridas",
+    color = "Tipo de usuário"
+  ) +
+  theme_minimal()
+
+print(grafico_hora)
+
+# Gráfico 6: Distribuição percentual das corridas por hora (mostra o “formato” do dia)
+grafico_hora_perc <- volume_hora %>%
+  ggplot(aes(x = hour, y = prop, color = member_casual)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.5) +
+  scale_y_continuous(labels = percent) +
+  scale_x_continuous(breaks = 0:23) +
+  labs(
+    title = "Distribuição percentual das corridas por hora",
+    x = "Hora de início",
+    y = "Proporção das corridas do grupo",
+    color = "Tipo de usuário"
+  ) +
+  theme_minimal()
+
+print(grafico_hora_perc)
+
+# Identificar picos automaticamente
+picos <- all_trips_v2 %>%
+  count(member_casual, hour) %>%
+  group_by(member_casual) %>%
+  slice_max(n, n = 3) %>%
+  arrange(member_casual, desc(n))
+
+print(picos)
+
 # 7. Exportar Resultados para CSV
 # Salvando a tabela de contagens e a de durações médias
 
@@ -119,7 +251,15 @@ contagens <- all_trips_v2 %>%
 
 # Salvando os arquivos na pasta de trabalho atual
 write.csv(medias, file = "resumo_duracoes.csv", row.names = FALSE)
-write.csv(contagens, file = "resumo_contagens.csv", row.names = FALSE)print("Análise concluída e arquivos exportados com sucesso!")
+write.csv(contagens, file = "resumo_contagens.csv", row.names = FALSE)
+print("Análise concluída e arquivos exportados com sucesso!")
+
+write.csv(bike_tipo, "resumo_tipo_bike.csv", row.names = FALSE)
+write.csv(duracao_bike, "resumo_duracao_bike.csv", row.names = FALSE)
+
+write.csv(volume_hora, "resumo_volume_hora.csv", row.names = FALSE)
+write.csv(picos, "resumo_picos_hora.csv", row.names = FALSE)
+
 
 # Abre a pasta onde os arquivos foram salvos
 shell.exec(getwd())
